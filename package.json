@@ -108,5 +108,13 @@
   "galleryBanner": {
     "color": "#1E5EA8",
     "theme": "dark"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RivkyDavid/hebrew-english-layout-fix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RivkyDavid/hebrew-english-layout-fix/issues"
+  },
+  "homepage": "https://github.com/RivkyDavid/hebrew-english-layout-fix#readme"
 }
