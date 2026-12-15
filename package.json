@@ -1,0 +1,112 @@
+{
+  "name": "hebrew-english-layout-fix",
+  "displayName": "Hebrew ⇄ English Layout Fix (תיקון שפת מקלדת)",
+  "description": "מזהה מילים שהוקלדו בשפת מקלדת לא נכונה (למשל בםמדא במקום const) ומציע להמיר אותן בלחיצה",
+  "version": "1.0.0",
+  "publisher": "RivkyDavid",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other",
+    "Linters"
+  ],
+  "keywords": [
+    "hebrew",
+    "keyboard",
+    "layout",
+    "עברית",
+    "מקלדת"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "hebEngFix.convert",
+        "title": "המר מילה/בחירה בין עברית לאנגלית (פריסת מקלדת)",
+        "category": "Hebrew/English Fix"
+      },
+      {
+        "command": "hebEngFix.fixAll",
+        "title": "תקן את כל המילים שהוקלדו בשפה הלא נכונה בקובץ",
+        "category": "Hebrew/English Fix"
+      },
+      {
+        "command": "hebEngFix.toggle",
+        "title": "הפעל/כבה זיהוי",
+        "category": "Hebrew/English Fix"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "hebEngFix.convert",
+        "key": "ctrl+alt+shift+l",
+        "mac": "cmd+alt+shift+l",
+        "when": "editorTextFocus && !editorReadonly"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "hebEngFix.convert",
+          "group": "1_modification@99",
+          "when": "editorTextFocus && !editorReadonly"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hebrew/English Layout Fix",
+      "properties": {
+        "hebEngFix.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "הפעלת הזיהוי והסימון של מילים שהוקלדו בשפה הלא נכונה"
+        },
+        "hebEngFix.suggestions": {
+          "type": "boolean",
+          "default": true,
+          "description": "הצגת ההמרה כהצעה בחלון ההשלמה האוטומטית בזמן ההקלדה"
+        },
+        "hebEngFix.autoFix": {
+          "type": "boolean",
+          "default": false,
+          "description": "תיקון אוטומטי (עברית ← אנגלית) מיד אחרי רווח/סוגריים, כשיש ודאות גבוהה"
+        },
+        "hebEngFix.severity": {
+          "type": "string",
+          "enum": [
+            "hint",
+            "information",
+            "warning",
+            "error"
+          ],
+          "default": "information",
+          "description": "רמת הסימון בקוד"
+        },
+        "hebEngFix.englishToHebrew.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "plaintext",
+            "markdown"
+          ],
+          "description": "שפות קבצים שבהן יזוהו גם מילים שהוקלדו באנגלית במקום בעברית ('*' = כל הקבצים)"
+        }
+      }
+    }
+  },
+  "icon": "icon.png",
+  "author": {
+    "name": "Rivky David"
+  },
+  "galleryBanner": {
+    "color": "#1E5EA8",
+    "theme": "dark"
+  }
+}
