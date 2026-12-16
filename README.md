@@ -1,41 +1,36 @@
-# Hebrew ⇄ English Layout Fix — תיקון שפת מקלדת ל-VS Code
+# Hebrew ⇄ English Layout Fix
 
-שכחתם להחליף שפה והקלדתם `בםמדא` במקום `const`? התוסף מזהה את זה ומציע להפוך את המילה בלחיצה אחת. וגם להפך: `akuo` ← `שלום`.
+Forgot to switch your keyboard language and typed `בםמדא` instead of `const`? This extension detects it and fixes it with one key press. It works the other way too: `akuo` → `שלום`.
 
-## מה התוסף עושה
+## Features
 
-| יכולת | איך זה נראה |
-|---|---|
-| **זיהוי אוטומטי** | מילה שהוקלדה בעברית אבל היא בעצם מילת קוד/מילה באנגלית (`בםמדא` = `const`, `רקאורמ` = `return`) מסומנת בקו תחתון |
-| **תיקון מהיר** | עומדים על המילה ← `Ctrl+.` (או הנורה הצהובה) ← "החלף ב-const". יש גם "תקן את כל המילים בקובץ" |
-| **הצעה תוך כדי הקלדה** | בזמן שמקלידים מילה בעברית, ההמרה לאנגלית מופיעה ראשונה בחלון ההשלמה – `Enter`/`Tab` ומוחלף |
-| **קיצור מקלדת** | `Ctrl+Alt+Shift+L` ממיר את המילה שליד הסמן או את הטקסט המסומן (הכיוון מזוהה לבד). זמין גם בתפריט הקליק-הימני |
-| **אנגלית ← עברית** | בקבצי טקסט ו-Markdown מזוהות גם מילים שהוקלדו באנגלית במקום בעברית (`akuo` ← `שלום`). בכל קובץ אחר אפשר להמיר ידנית עם הקיצור |
+- **Instant suggestion:** while you type a word in the wrong layout, the suggestion list opens by itself with the converted word selected. Press **Enter** to replace it.
+- **Detection:** wrong-layout words are underlined. Press `Ctrl+.` on the word and choose **Replace with "const"**, or fix every such word in the file at once.
+- **Keyboard shortcut:** `Alt+Q` (`Ctrl+Q` on macOS) converts the word at the cursor or the selected text. The direction is detected automatically. Also available from the right-click menu.
+- **English → Hebrew:** in plain text and Markdown files, English-layout words that should be Hebrew are detected too. In any other file, use the shortcut.
 
-## איך התוסף יודע שמילה "לא קיימת"?
-- **עברית ← אנגלית:** המילה מומרת לאנגלית, ואם התוצאה היא מילת מפתח של שפת תכנות, מילה באנגלית, או שם משתנה שכבר מופיע בקובץ – היא מסומנת. בנוסף נבדק אם המילה בעברית "שבורה" (למשל אות סופית באמצע מילה כמו ה-ם ב-`בםמדא`), וזה סימן חזק לטעות. כך הערות בעברית רגילות לא מסומנות.
-- **אנגלית ← עברית:** המילה לא נמצאת במילון האנגלי (~76 אלף מילים) ולא בקובץ, וההמרה שלה נותנת מילה עברית תקינה מבחינת אותיות סופיות.
+## How it decides a word is wrong
 
-## התקנה
-הכי פשוט: בלשונית **Extensions** ב-VS Code מחפשים `Hebrew English Layout Fix` ולוחצים Install.
+- **Hebrew → English:** the word is converted and checked against programming keywords, an English dictionary and identifiers already used in the file. Hebrew words that are malformed, such as a final letter in the middle of a word (`ם` in `בםמדא`), are a strong signal. Regular Hebrew comments are left alone.
+- **English → Hebrew:** the word is not in the English dictionary (about 76,000 words) or the file, and its conversion is valid Hebrew.
 
-להתקנה מקובץ:
-1. ב-VS Code: לשונית **Extensions** (`Ctrl+Shift+X`) ← תפריט `...` למעלה ← **Install from VSIX...**
-2. בוחרים את הקובץ `hebrew-english-layout-fix-1.0.0.vsix`.
+## Settings
 
-או משורת הפקודה: `code --install-extension hebrew-english-layout-fix-1.0.0.vsix`
-
-## הגדרות (`Ctrl+,` ← חיפוש `hebEngFix`)
-| הגדרה | ברירת מחדל | תיאור |
+| Setting | Default | Description |
 |---|---|---|
-| `hebEngFix.enable` | `true` | הפעלת הזיהוי |
-| `hebEngFix.suggestions` | `true` | הצגת ההמרה בחלון ההשלמה |
-| `hebEngFix.autoFix` | `false` | תיקון אוטומטי (עברית ← אנגלית) אחרי רווח, רק כשיש ודאות גבוהה |
-| `hebEngFix.severity` | `information` | סוג הסימון: `hint` / `information` / `warning` / `error` |
-| `hebEngFix.englishToHebrew.languages` | `["plaintext","markdown"]` | באילו קבצים לזהות אנגלית שהייתה צריכה להיות עברית (`"*"` = הכל) |
+| `hebEngFix.enable` | `true` | Detect and mark wrong-layout words |
+| `hebEngFix.suggestions` | `true` | Show the conversion in the suggestion list |
+| `hebEngFix.autoOpenSuggestion` | `true` | Open the suggestion list automatically, so Enter replaces the word |
+| `hebEngFix.autoFix` | `false` | Replace confident Hebrew → English matches automatically after a space |
+| `hebEngFix.severity` | `information` | Marker style: `hint`, `information`, `warning` or `error` |
+| `hebEngFix.englishToHebrew.languages` | `["plaintext","markdown"]` | File types where English → Hebrew detection runs (`"*"` for all) |
 
-## פריסת המקלדת
-לפי התקן הישראלי (SI-1452): `q→/  w→'  e→ק  r→ר  t→א  y→ט  u→ו  i→ן  o→ם  p→פ  a→ש  s→ד  d→ג  f→כ  g→ע  h→י  j→ח  k→ל  l→ך  ;→ף  '→,  z→ז  x→ס  c→ב  v→ה  b→נ  n→מ  m→צ  ,→ת  .→ץ  /→.`
+To change the shortcut, open **Keyboard Shortcuts** (`Ctrl+K Ctrl+S`) and search for `Hebrew/English Fix`.
 
-## רישיון
-MIT. רשימת המילים באנגלית מתוך SCOWL (רישיון ב-`words/SCOWL-LICENSE.txt`).
+## Keyboard layout
+
+Standard Israeli layout (SI-1452).
+
+## License
+
+MIT. The English word list comes from SCOWL (see `words/SCOWL-LICENSE.txt`).

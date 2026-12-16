@@ -39,8 +39,8 @@ function refresh(doc) {
   const items = scanDocument(doc).map((f) => {
     const range = new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end));
     const msg = f.direction === 'he2en'
-      ? `נראה שהוקלד בעברית במקום באנגלית: "${f.original}" ← "${f.replacement}"`
-      : `נראה שהוקלד באנגלית במקום בעברית: "${f.original}" ← "${f.replacement}"`;
+      ? `Typed in Hebrew layout instead of English: "${f.original}" → "${f.replacement}"`
+      : `Typed in English layout instead of Hebrew: "${f.original}" → "${f.replacement}"`;
     const d = new vscode.Diagnostic(range, msg, severity());
     d.source = 'Hebrew/English Fix';
     d.code = f.direction;
@@ -61,7 +61,7 @@ class FixProvider {
     const actions = [];
     const ours = context.diagnostics.filter((d) => d.source === 'Hebrew/English Fix' && d.replacement);
     for (const d of ours) {
-      const a = new vscode.CodeAction(`החלף ב־"${d.replacement}"`, vscode.CodeActionKind.QuickFix);
+      const a = new vscode.CodeAction(`Replace with "${d.replacement}"`, vscode.CodeActionKind.QuickFix);
       a.edit = new vscode.WorkspaceEdit();
       a.edit.replace(doc.uri, d.range, d.replacement);
       a.diagnostics = [d];
@@ -70,7 +70,7 @@ class FixProvider {
     }
     const all = (diagnostics.get(doc.uri) || []);
     if (ours.length && all.length > 1) {
-      const a = new vscode.CodeAction(`תקן את כל ${all.length} המילים שהוקלדו בשפה הלא נכונה בקובץ`, vscode.CodeActionKind.QuickFix);
+      const a = new vscode.CodeAction(`Fix all ${all.length} wrong-layout words in this file`, vscode.CodeActionKind.QuickFix);
       a.edit = new vscode.WorkspaceEdit();
       for (const d of all) a.edit.replace(doc.uri, d.range, d.replacement);
       a.diagnostics = all.slice();
@@ -89,7 +89,7 @@ class FixProvider {
       if (target && target.text.trim()) {
         const conv = core.convertAuto(target.text);
         if (conv !== target.text) {
-          const a = new vscode.CodeAction(`המר פריסת מקלדת: "${target.text}" ← "${conv}"`, vscode.CodeActionKind.RefactorRewrite);
+          const a = new vscode.CodeAction(`Convert keyboard layout: "${target.text}" → "${conv}"`, vscode.CodeActionKind.RefactorRewrite);
           a.edit = new vscode.WorkspaceEdit();
           a.edit.replace(doc.uri, target.range, conv);
           actions.push(a);
@@ -115,8 +115,8 @@ class CompletionProvider {
       if (conv !== text) {
         const range = new vscode.Range(pos.line, pos.character - text.length, pos.line, pos.character);
         const item = new vscode.CompletionItem(conv, vscode.CompletionItemKind.Text);
-        item.detail = `הוקלד בעברית: ${text}`;
-        item.documentation = 'המרה לפי פריסת המקלדת (עברית ← אנגלית)';
+        item.detail = `Typed in Hebrew layout: ${text}`;
+        item.documentation = 'Keyboard layout conversion (Hebrew → English). Press Enter to replace.';
         item.filterText = text;
         item.sortText = '\u0000';
         item.range = range;
@@ -131,7 +131,7 @@ class CompletionProvider {
           const text = eng[0].slice(r.start);
           const range = new vscode.Range(pos.line, pos.character - text.length, pos.line, pos.character);
           const item = new vscode.CompletionItem(r.replacement, vscode.CompletionItemKind.Text);
-          item.detail = `הוקלד באנגלית: ${text}`;
+          item.detail = `Typed in English layout: ${text}`;
           item.filterText = text;
           item.sortText = '\u0000';
           item.range = range;
@@ -139,7 +139,8 @@ class CompletionProvider {
         }
       }
     }
-    return items;
+    // isIncomplete: re-query on every keystroke, so the conversion follows the whole word being typed
+    return new vscode.CompletionList(items, true);
   }
 }
 
@@ -161,7 +162,7 @@ async function convertCommand() {
     }
   }
   if (!edits.length) {
-    vscode.window.setStatusBarMessage('Hebrew/English Fix: לא נמצאה מילה להמרה', 2500);
+    vscode.window.setStatusBarMessage('Hebrew/English Fix: no word to convert', 2500);
     return;
   }
   await editor.edit((b) => { for (const e of edits) b.replace(e.range, e.text); });
@@ -172,18 +173,46 @@ async function fixAllCommand() {
   if (!editor) return;
   const findings = scanDocument(editor.document);
   if (!findings.length) {
-    vscode.window.setStatusBarMessage('Hebrew/English Fix: לא נמצאו מילים לתיקון', 2500);
+    vscode.window.setStatusBarMessage('Hebrew/English Fix: nothing to fix', 2500);
     return;
   }
   const doc = editor.document;
   await editor.edit((b) => {
     for (const f of findings) b.replace(new vscode.Range(doc.positionAt(f.start), doc.positionAt(f.end)), f.replacement);
   });
-  vscode.window.setStatusBarMessage(`Hebrew/English Fix: תוקנו ${findings.length} מילים`, 3000);
+  vscode.window.setStatusBarMessage(`Hebrew/English Fix: fixed ${findings.length} word(s)`, 3000);
+}
+
+let suggestTimer;
+function maybeOpenSuggest(e) {
+  if (!cfg().get('enable', true) || !cfg().get('suggestions', true) || !cfg().get('autoOpenSuggestion', true)) return;
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.document !== e.document || e.contentChanges.length !== 1) return;
+  const ch = e.contentChanges[0];
+  if (ch.text.length !== 1 || ch.rangeLength !== 0 || /\s/.test(ch.text)) return;
+  const pos = new vscode.Position(ch.range.start.line, ch.range.start.character + 1);
+  const line = e.document.lineAt(pos.line).text.slice(0, pos.character);
+  let hit = false;
+  const heb = line.match(/[\u05D0-\u05EA'\/A-Z]+$/);
+  if (heb && /[\u05D0-\u05EA]/.test(heb[0])) {
+    const ids = core.collectIdentifiers(e.document.getText());
+    const tok = heb[0].replace(/^['\/]+/, '');
+    hit = !!(core.analyzeHebrewToken(heb[0], ids) || (tok !== heb[0] && core.analyzeHebrewToken(tok, ids)));
+  } else if (engToHebEnabled(e.document)) {
+    const eng = line.match(/(^|[^\w$@#\\\/\-:'"`])([a-z,.;]{3,})$/);
+    if (eng) {
+      const r = core.analyzeEnglishToken(eng[2], core.collectIdentifiers(e.document.getText()));
+      hit = !!(r && r.end === eng[2].length);
+    }
+  }
+  if (!hit) return;
+  clearTimeout(suggestTimer);
+  suggestTimer = setTimeout(() => vscode.commands.executeCommand('editor.action.triggerSuggest'), 50);
 }
 
 function onChange(e) {
   scheduleRefresh(e.document);
+  maybeOpenSuggest(e);
   if (applyingAutoFix || !cfg().get('autoFix', false)) return;
   const editor = vscode.window.activeTextEditor;
   if (!editor || editor.document !== e.document || e.contentChanges.length !== 1) return;
@@ -215,7 +244,7 @@ function activate(context) {
     vscode.commands.registerCommand('hebEngFix.toggle', async () => {
       const now = cfg().get('enable', true);
       await cfg().update('enable', !now, vscode.ConfigurationTarget.Global);
-      vscode.window.setStatusBarMessage(`Hebrew/English Fix: ${!now ? 'מופעל' : 'כבוי'}`, 2500);
+      vscode.window.setStatusBarMessage(`Hebrew/English Fix: ${!now ? 'enabled' : 'disabled'}`, 2500);
     }),
     vscode.workspace.onDidOpenTextDocument(scheduleRefresh),
     vscode.workspace.onDidChangeTextDocument(onChange),

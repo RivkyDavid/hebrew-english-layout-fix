@@ -1,8 +1,8 @@
 {
   "name": "hebrew-english-layout-fix",
-  "displayName": "Hebrew ⇄ English Layout Fix (תיקון שפת מקלדת)",
-  "description": "מזהה מילים שהוקלדו בשפת מקלדת לא נכונה (למשל בםמדא במקום const) ומציע להמיר אותן בלחיצה",
-  "version": "1.0.0",
+  "displayName": "Hebrew ⇄ English Layout Fix",
+  "description": "Fixes words typed in the wrong keyboard layout (Hebrew/English).",
+  "version": "1.1.0",
   "publisher": "RivkyDavid",
   "license": "MIT",
   "engines": {
@@ -14,10 +14,13 @@
   ],
   "keywords": [
     "hebrew",
+    "english",
     "keyboard",
     "layout",
-    "עברית",
-    "מקלדת"
+    "wrong language",
+    "layout switch",
+    "typo",
+    "converter"
   ],
   "main": "./extension.js",
   "activationEvents": [
@@ -27,25 +30,25 @@
     "commands": [
       {
         "command": "hebEngFix.convert",
-        "title": "המר מילה/בחירה בין עברית לאנגלית (פריסת מקלדת)",
+        "title": "Convert word/selection between Hebrew and English layout",
         "category": "Hebrew/English Fix"
       },
       {
         "command": "hebEngFix.fixAll",
-        "title": "תקן את כל המילים שהוקלדו בשפה הלא נכונה בקובץ",
+        "title": "Fix all wrong-layout words in file",
         "category": "Hebrew/English Fix"
       },
       {
         "command": "hebEngFix.toggle",
-        "title": "הפעל/כבה זיהוי",
+        "title": "Toggle detection",
         "category": "Hebrew/English Fix"
       }
     ],
     "keybindings": [
       {
         "command": "hebEngFix.convert",
-        "key": "ctrl+alt+shift+l",
-        "mac": "cmd+alt+shift+l",
+        "key": "alt+q",
+        "mac": "ctrl+q",
         "when": "editorTextFocus && !editorReadonly"
       }
     ],
@@ -64,17 +67,22 @@
         "hebEngFix.enable": {
           "type": "boolean",
           "default": true,
-          "description": "הפעלת הזיהוי והסימון של מילים שהוקלדו בשפה הלא נכונה"
+          "description": "Detect and mark words typed in the wrong keyboard layout."
         },
         "hebEngFix.suggestions": {
           "type": "boolean",
           "default": true,
-          "description": "הצגת ההמרה כהצעה בחלון ההשלמה האוטומטית בזמן ההקלדה"
+          "description": "Show the conversion in the suggestion list while typing."
+        },
+        "hebEngFix.autoOpenSuggestion": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the suggestion list automatically when a wrong-layout word is detected, so Enter replaces it."
         },
         "hebEngFix.autoFix": {
           "type": "boolean",
           "default": false,
-          "description": "תיקון אוטומטי (עברית ← אנגלית) מיד אחרי רווח/סוגריים, כשיש ודאות גבוהה"
+          "description": "Replace confidently detected Hebrew-layout words automatically after a space or bracket."
         },
         "hebEngFix.severity": {
           "type": "string",
@@ -85,7 +93,7 @@
             "error"
           ],
           "default": "information",
-          "description": "רמת הסימון בקוד"
+          "description": "How detected words are marked in the editor."
         },
         "hebEngFix.englishToHebrew.languages": {
           "type": "array",
@@ -96,7 +104,7 @@
             "plaintext",
             "markdown"
           ],
-          "description": "שפות קבצים שבהן יזוהו גם מילים שהוקלדו באנגלית במקום בעברית ('*' = כל הקבצים)"
+          "description": "Languages in which English-layout words that should be Hebrew are detected ('*' = all files)."
         }
       }
     }
