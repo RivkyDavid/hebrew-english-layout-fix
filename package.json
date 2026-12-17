@@ -2,11 +2,11 @@
   "name": "hebrew-english-layout-fix",
   "displayName": "Hebrew ⇄ English Layout Fix",
   "description": "Fixes words typed in the wrong keyboard layout (Hebrew/English).",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "RivkyDavid",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.50.0"
   },
   "categories": [
     "Other",
